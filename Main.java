@@ -1,5 +1,5 @@
 import java.util.*;
-public class main {
+public class Main {
     private static HashMap<Integer, BankAccount> accounts = new HashMap<>();
     private static int accountCounter = 1001; // Starting account number
     public static void main(String[] args) {
@@ -10,9 +10,7 @@ public class main {
             System.out.println("1. Create Account");
             System.out.println("2. Login");
             System.out.println("3. Exit");
-            System.out.print("Choose an option: ");
-
-            int choice = scanner.nextInt();
+            int choice = readInt(scanner, "Choose an option: ");
             switch (choice) {
                 case 1:
                     createAccount(scanner);
@@ -31,14 +29,64 @@ public class main {
         }
     }
 
-    private static void createAccount(Scanner scanner) {
-        System.out.print("Enter account holder's name: ");
-        scanner.nextLine(); // Consume leftover newline
-        String name = scanner.nextLine();
-        System.out.print("Set a password for the account: ");
-        String password = scanner.nextLine();
+    /** Reads a whole line and parses an int, re-prompting instead of crashing on bad input. */
+    static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (!scanner.hasNextLine()) {
+                System.out.println("\nInput closed. Goodbye!");
+                System.exit(0);
+            }
+            String line = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a whole number.");
+            }
+        }
+    }
 
-        BankAccount newAccount = new BankAccount(name, accountCounter++, password);
+    static double readAmount(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (!scanner.hasNextLine()) {
+                System.out.println("\nInput closed. Goodbye!");
+                System.exit(0);
+            }
+            String line = scanner.nextLine().trim();
+            try {
+                double value = Double.parseDouble(line);
+                if (Double.isFinite(value)) {
+                    return value;
+                }
+            } catch (NumberFormatException ignored) {
+                // fall through to the message below
+            }
+            System.out.println("Please enter a number, for example 250 or 99.50.");
+        }
+    }
+
+    static String readLine(Scanner scanner, String prompt) {
+        System.out.print(prompt);
+        if (!scanner.hasNextLine()) {
+            System.out.println("\nInput closed. Goodbye!");
+            System.exit(0);
+        }
+        return scanner.nextLine();
+    }
+
+    private static void createAccount(Scanner scanner) {
+        String name = readLine(scanner, "Enter account holder's name: ").trim();
+        String password = readLine(scanner, "Set a password for the account (at least 4 characters): ");
+
+        BankAccount newAccount;
+        try {
+            newAccount = new BankAccount(name, accountCounter, password);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Could not create account: " + e.getMessage());
+            return;
+        }
+        accountCounter++;
         accounts.put(newAccount.getAccountNumber(), newAccount);
 
         System.out.println("Account created successfully!");
@@ -47,11 +95,8 @@ public class main {
     }
 
     private static void login(Scanner scanner) {
-        System.out.print("Enter account number: ");
-        int accountNumber = scanner.nextInt();
-        scanner.nextLine(); // Consume leftover newline
-        System.out.print("Enter password: ");
-        String password = scanner.nextLine();
+        int accountNumber = readInt(scanner, "Enter account number: ");
+        String password = readLine(scanner, "Enter password: ");
 
         BankAccount account = accounts.get(accountNumber);
         if (account != null && account.verifyPassword(password)) {
@@ -75,47 +120,39 @@ public class main {
             System.out.println("8. Check Loan Balance");
             System.out.println("9. Calculate Loan Interest");
             System.out.println("10. Logout");
-            System.out.print("Choose an option: ");
-
-            int choice = scanner.nextInt();
+            int choice = readInt(scanner, "Choose an option: ");
             switch (choice) {
                 case 1:
-                    System.out.print("Enter deposit amount: ");
-                    double depositAmount = scanner.nextDouble();
+                    double depositAmount = readAmount(scanner, "Enter deposit amount: ");
                     account.deposit(depositAmount);
                     break;
                 case 2:
-                    System.out.print("Enter withdrawal amount: ");
-                    double withdrawAmount = scanner.nextDouble();
+                    double withdrawAmount = readAmount(scanner, "Enter withdrawal amount: ");
                     account.withdraw(withdrawAmount);
                     break;
                 case 3:
-                    System.out.println("Current Balance: $" + account.getBalance());
+                    System.out.println("Current Balance: " + BankAccount.money(account.getBalance()));
                     break;
                 case 4:
                     account.showTransactionHistory();
                     break;
                 case 5:
-                    System.out.print("Enter the number of years for interest calculation: ");
-                    int years = scanner.nextInt();
+                    int years = readInt(scanner, "Enter the number of years for interest calculation: ");
                     account.calculateInterest(years);
                     break;
                 case 6:
-                    System.out.print("Enter loan amount: ");
-                    double loanAmount = scanner.nextDouble();
+                    double loanAmount = readAmount(scanner, "Enter loan amount: ");
                     account.applyForLoan(loanAmount);
                     break;
                 case 7:
-                    System.out.print("Enter loan repayment amount: ");
-                    double repaymentAmount = scanner.nextDouble();
+                    double repaymentAmount = readAmount(scanner, "Enter loan repayment amount: ");
                     account.repayLoan(repaymentAmount);
                     break;
                 case 8:
-                    System.out.println("Current Loan Balance: $" + account.getLoanBalance());
+                    System.out.println("Current Loan Balance: " + BankAccount.money(account.getLoanBalance()));
                     break;
                 case 9:
-                    System.out.print("Enter the number of years for loan interest calculation: ");
-                    int loanYears = scanner.nextInt();
+                    int loanYears = readInt(scanner, "Enter the number of years for loan interest calculation: ");
                     account.calculateLoanInterest(loanYears);
                     break;
                 case 10:
